@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>LUMA — 사진 편집 스튜디오</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap');
+    :root { --ink:#111217; --muted:#70737f; --paper:#f5f5f3; --card:#fff; --line:#e7e7e3; --lime:#d9ff45; --violet:#7058ff; --radius:18px; }
+    * { box-sizing:border-box; }
+    body { margin:0; min-width:1100px; background:var(--paper); color:var(--ink); font-family:Manrope,'Noto Sans KR',sans-serif; }
+    button, input, select { font:inherit; } button { cursor:pointer; }
+    .app { height:100vh; min-height:700px; display:grid; grid-template-rows:76px 1fr 54px; overflow:hidden; }
+    header { display:flex; align-items:center; justify-content:space-between; padding:0 30px; background:#fff; border-bottom:1px solid var(--line); }
+    .brand { display:flex; align-items:center; gap:12px; font-size:20px; font-weight:800; letter-spacing:-.8px; }.brand b{display:grid;place-items:center;width:29px;height:29px;border-radius:10px;background:var(--ink);color:var(--lime);font-size:15px;}
+    .title-wrap {display:flex;align-items:center;gap:12px;margin-left:56px;flex:1}.file-name {font-size:14px;font-weight:700}.file-meta{font:12px 'DM Mono';color:var(--muted)}
+    .privacy { display:flex;gap:8px;align-items:center;color:#426400;font-size:12px;font-weight:700;padding:8px 12px;background:#efffc8;border-radius:100px; }.dot{width:7px;height:7px;background:#77af00;border-radius:50%;}
+    .header-actions {display:flex;gap:10px;margin-left:18px}.btn { border:0; border-radius:10px; padding:11px 15px; font-weight:700; font-size:13px; }.btn.dark{background:var(--ink);color:#fff}.btn.light{background:#f0f0ed;color:var(--ink)}.btn.lime{background:var(--lime)}
+    main{display:grid;grid-template-columns:260px minmax(480px,1fr) 310px;min-height:0;}
+    .leftbar,.rightbar{background:#fff;overflow-y:auto}.leftbar{border-right:1px solid var(--line);padding:22px 16px}.rightbar{border-left:1px solid var(--line);padding:24px 20px}
+    .upload {width:100%;padding:15px;text-align:left;background:#111217;color:#fff;border:0;border-radius:14px;font-weight:700;display:flex;gap:11px;align-items:center}.upload span{display:grid;place-items:center;background:var(--lime);color:#111217;width:24px;height:24px;border-radius:8px;font-size:18px}.upload input{display:none}
+    .tool-label{font:11px 'DM Mono';letter-spacing:.08em;color:#94969f;margin:26px 7px 10px}.nav {display:grid;gap:4px}.nav button{border:0;background:transparent;text-align:left;padding:12px 12px;border-radius:10px;color:#5c5f68;font-size:14px;font-weight:700;display:flex;justify-content:space-between}.nav button:hover,.nav button.active{background:#f1f1ee;color:var(--ink)}.nav button.active:after{content:'↗';color:var(--violet)}
+    .presets{display:grid;grid-template-columns:1fr 1fr;gap:8px}.preset{height:72px;border-radius:12px;border:2px solid transparent;overflow:hidden;padding:0;background:#ddd;position:relative}.preset.active{border-color:var(--ink)}.preset span{position:absolute;bottom:0;left:0;right:0;padding:5px 7px;color:#fff;font-size:10px;font-weight:700;text-align:left;background:linear-gradient(transparent,rgba(0,0,0,.7))}.p-original{background:linear-gradient(145deg,#76a7c5,#eed5bb)}.p-warm{background:linear-gradient(145deg,#c9793a,#eed59b)}.p-mono{background:linear-gradient(145deg,#121212,#d5d5d5)}.p-film{background:linear-gradient(145deg,#50766f,#d5b26a)}.p-pop{background:linear-gradient(145deg,#c93679,#5c72e6)}.p-fade{background:linear-gradient(145deg,#aa9d8d,#dad5cf)}
+    .stage{min-width:0;min-height:0;display:flex;flex-direction:column;background:radial-gradient(circle at 50% 0,#fff 0,#f0f0ed 70%);}.stagebar{height:52px;display:flex;align-items:center;justify-content:space-between;padding:0 24px}.zoom{font:12px 'DM Mono';color:var(--muted)}.stage-tools{display:flex;gap:5px}.icon-btn{width:30px;height:30px;border:0;background:transparent;border-radius:8px;font-size:17px}.icon-btn:hover{background:#e7e7e3}.canvas-wrap{position:relative;flex:1;display:grid;place-items:center;min-height:0;padding:12px 24px 24px}.canvas-frame{position:relative;max-width:100%;max-height:100%;box-shadow:0 18px 45px rgba(23,23,27,.15);background:#d8d8d4;overflow:hidden;}.canvas-frame img{display:block;max-width:100%;max-height:calc(100vh - 202px);object-fit:contain;user-select:none}.empty{width:min(460px,80%);aspect-ratio:4/3;display:grid;place-items:center;text-align:center;border:2px dashed #c7c8c3;border-radius:24px;color:#81838a;background:rgba(255,255,255,.45)}.empty strong{display:block;font-size:18px;color:var(--ink);margin-bottom:7px}.empty p{font-size:13px;line-height:1.65;margin:0}.empty .mark{font-size:42px;margin-bottom:8px}.compare-layer{position:absolute;inset:0;overflow:hidden;width:50%;border-right:2px solid white;display:none;pointer-events:none}.compare-layer img{height:100%;width:100%;max-width:none;max-height:none;object-fit:fill;filter:none}.compare-knob{position:absolute;top:50%;right:-16px;width:31px;height:31px;transform:translateY(-50%);border-radius:50%;background:#fff;color:#111;display:grid;place-items:center;box-shadow:0 2px 10px #0003;font-size:12px}.crop-box{display:none;position:absolute;border:2px solid #fff;box-shadow:0 0 0 9999px rgba(0,0,0,.48);cursor:move}.crop-box:before,.crop-box:after{content:'';position:absolute;background:rgba(255,255,255,.6)}.crop-box:before{left:33.3%;right:33.3%;top:0;bottom:0;border-left:1px solid;border-right:1px solid}.crop-box:after{top:33.3%;bottom:33.3%;left:0;right:0;border-top:1px solid;border-bottom:1px solid}.crop-box i{position:absolute;right:-6px;bottom:-6px;width:13px;height:13px;background:#fff;border-radius:50%;cursor:nwse-resize}
+    .hint{height:44px;display:flex;justify-content:center;gap:15px;align-items:center;font-size:12px;color:#7e8087}.key{padding:2px 6px;background:#fff;border:1px solid #ddd;border-radius:4px;font:10px 'DM Mono'}
+    .panel{display:none}.panel.active{display:block}.panel h2{font-size:18px;letter-spacing:-.5px;margin:0 0 8px}.panel .desc{font-size:12px;line-height:1.6;color:var(--muted);margin:0 0 22px}.control{margin:0 0 21px}.control-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:9px;font-size:13px;font-weight:700}.control output{font:11px 'DM Mono';color:var(--violet);background:#f0edff;border-radius:5px;padding:3px 5px}input[type=range]{width:100%;accent-color:var(--ink);height:4px}.chips{display:flex;gap:7px;flex-wrap:wrap}.chip{border:1px solid #deded9;background:#fff;border-radius:99px;padding:7px 10px;font-size:11px;font-weight:700}.chip.active{border-color:var(--ink);background:var(--ink);color:#fff}.divider{height:1px;background:var(--line);margin:24px 0}.notice{font-size:11px;line-height:1.6;color:#777;background:#f6f6f3;border-radius:10px;padding:11px}.ai-card{border-radius:15px;background:linear-gradient(135deg,#1b1a23,#37304f);color:#fff;padding:16px;margin-bottom:18px;position:relative;overflow:hidden}.ai-card:after{content:'';position:absolute;right:-18px;top:-25px;width:100px;height:100px;border-radius:50%;background:radial-gradient(circle,#c4ff5f,transparent 66%);opacity:.8}.ai-card b{font-size:14px;display:block;margin-bottom:5px}.ai-card p{font-size:11px;line-height:1.5;margin:0;opacity:.75}.ai-state{font-size:11px;color:var(--muted);margin-top:6px;min-height:18px}.row{display:flex;gap:8px}.row>*{flex:1}.select{width:100%;padding:10px;border:1px solid #ddd;border-radius:9px;background:#fff;font-size:12px}.compare-switch{display:flex;align-items:center;justify-content:space-between;padding:13px;background:#f2f2ef;border-radius:12px;margin-bottom:15px}.switch{width:39px;height:23px;border:0;border-radius:20px;background:#b3b4b1;padding:3px;transition:.2s}.switch i{display:block;width:17px;height:17px;border-radius:50%;background:#fff;transition:.2s}.switch.on{background:var(--violet)}.switch.on i{transform:translateX(16px)}
+    footer{border-top:1px solid var(--line);background:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 28px;color:#787a82;font-size:11px}.status{display:flex;gap:9px;align-items:center}.status .dot{background:#70b44c}.export-row{display:flex;align-items:center;gap:12px}.export-row select{border:0;background:#f1f1ef;padding:7px;border-radius:7px;font-size:11px}.hidden{display:none!important}@media(max-width:1150px){body{min-width:920px}main{grid-template-columns:225px minmax(420px,1fr) 280px}.title-wrap{margin-left:22px}}
+  </style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="brand"><b>◐</b> LUMA</div>
+    <div class="title-wrap"><span class="file-name" id="fileName">새 편집</span><span class="file-meta" id="fileMeta">이미지를 불러와 시작하세요</span></div>
+    <div class="privacy"><i class="dot"></i> 기기 안에서 안전하게 편집 중</div>
+    <div class="header-actions"><button class="btn light" id="resetBtn">초기화</button><button class="btn dark" id="exportTop">내보내기 ↓</button></div>
+  </header>
+  <main>
+    <aside class="leftbar">
+      <label class="upload"><span>+</span> 사진 불러오기<input type="file" id="uploader" accept="image/*"></label>
+      <p class="tool-label">WORKSPACE</p>
+      <nav class="nav" id="nav">
+        <button class="active" data-panel="adjust">보정 <small>01</small></button>
+        <button data-panel="crop">자르기 · 회전 <small>02</small></button>
+        <button data-panel="resize">크기 · 용량 <small>03</small></button>
+        <button data-panel="face">AI 얼굴 개선 <small>04</small></button>
+        <button data-panel="compare">전 · 후 비교 <small>05</small></button>
+      </nav>
+      <p class="tool-label">QUICK LOOKS</p>
+      <div class="presets" id="presets">
+        <button class="preset p-original active" data-preset="original"><span>원본</span></button><button class="preset p-warm" data-preset="warm"><span>따뜻한 오후</span></button>
+        <button class="preset p-mono" data-preset="mono"><span>모노크롬</span></button><button class="preset p-film" data-preset="film"><span>필름 그레인</span></button>
+        <button class="preset p-pop" data-preset="pop"><span>컬러 팝</span></button><button class="preset p-fade" data-preset="fade"><span>소프트 페이드</span></button>
+      </div>
+    </aside>
+    <section class="stage">
+      <div class="stagebar"><div class="zoom" id="zoomText">100%</div><div class="stage-tools"><button class="icon-btn" id="undo" title="되돌리기">↶</button><button class="icon-btn" id="redo" title="다시 실행">↷</button><button class="icon-btn" id="fit" title="화면에 맞춤">⛶</button></div></div>
+      <div class="canvas-wrap" id="canvasWrap">
+        <div class="empty" id="empty"><div><div class="mark">◐</div><strong>사진을 한 장 끌어오세요</strong><p>JPG, PNG, WEBP · 최대 30MB<br>모든 편집은 이 브라우저 안에서만 진행됩니다.</p></div></div>
+        <div class="canvas-frame hidden" id="frame"><img id="edited" alt="편집된 사진"><div class="compare-layer" id="compareLayer"><img id="originalCompare" alt="원본"></div><div class="crop-box" id="cropBox"><i></i></div></div>
+      </div>
+      <div class="hint"><span><b class="key">Drag</b> 사진 끌어오기</span><span><b class="key">Space</b> 전후 비교</span><span><b class="key">⌘/Ctrl + S</b> 저장</span></div>
+    </section>
+    <aside class="rightbar">
+      <section class="panel active" id="adjust">
+        <h2>빛과 색감</h2><p class="desc">사진의 분위기를 가볍게 조율해 보세요. 모든 값은 원본 기준으로 적용됩니다.</p>
+        <div class="control"><div class="control-top"><label>밝기</label><output id="brightnessOut">0</output></div><input type="range" id="brightness" min="-100" max="100" value="0"></div>
+        <div class="control"><div class="control-top"><label>대비</label><output id="contrastOut">0</output></div><input type="range" id="contrast" min="-100" max="100" value="0"></div>
+        <div class="control"><div class="control-top"><label>채도</label><output id="saturationOut">0</output></div><input type="range" id="saturation" min="-100" max="100" value="0"></div>
+        <div class="control"><div class="control-top"><label>따뜻함</label><output id="warmthOut">0</output></div><input type="range" id="warmth" min="-100" max="100" value="0"></div>
+        <div class="divider"></div><div class="control"><div class="control-top"><label>선명도</label><output id="sharpnessOut">0</output></div><input type="range" id="sharpness" min="0" max="100" value="0"></div>
+      </section>
+      <section class="panel" id="crop">
+        <h2>자르기와 회전</h2><p class="desc">비율을 고른 뒤 사진 위의 영역을 드래그해 구도를 잡으세요.</p>
+        <div class="control"><div class="control-top"><label>자르기 비율</label></div><div class="chips" id="ratios"><button class="chip active" data-ratio="free">자유</button><button class="chip" data-ratio="1">1:1</button><button class="chip" data-ratio="1.333">4:3</button><button class="chip" data-ratio="1.778">16:9</button><button class="chip" data-ratio=".8">4:5</button></div></div>
+        <div class="row"><button class="btn light" id="startCrop">자르기 시작</button><button class="btn dark" id="applyCrop">적용</button></div><div class="divider"></div>
+        <div class="control"><div class="control-top"><label>회전</label><output id="rotateOut">0°</output></div><input type="range" id="rotate" min="-180" max="180" value="0"></div>
+        <div class="row"><button class="btn light" id="rotateLeft">↶ 90°</button><button class="btn light" id="rotateRight">90° ↷</button></div>
+      </section>
+      <section class="panel" id="resize">
+        <h2>크기와 파일 용량</h2><p class="desc">긴 쪽의 픽셀 크기와 저장 품질을 낮추면 사진 용량을 줄일 수 있습니다.</p>
+        <div class="control"><div class="control-top"><label>긴 쪽 크기</label><output id="sizeOut">—</output></div><input type="range" id="longSide" min="600" max="6000" step="100" value="2400"></div>
+        <div class="control"><div class="control-top"><label>JPEG 품질</label><output id="qualityOut">90%</output></div><input type="range" id="quality" min="40" max="100" value="90"></div>
+        <div class="notice" id="sizeNote">이미지를 불러오면 예상 저장 용량을 알려 드립니다.</div><div class="divider"></div><button class="btn lime" id="resizeApply" style="width:100%">현재 크기로 재샘플링</button>
+      </section>
+      <section class="panel" id="face">
+        <h2>AI 얼굴 개선</h2><p class="desc">얼굴 부위만 인식해 과도하지 않게 밝기·선명도·윤곽을 보정합니다.</p>
+        <div class="ai-card"><b>✦ 얼굴 랜드마크 보정</b><p>사진은 전송하지 않고, 브라우저에서 얼굴 위치를 찾아 처리합니다.</p></div>
+        <button class="btn dark" id="detectFace" style="width:100%">얼굴 인식 시작</button><div class="ai-state" id="aiState">사진을 불러온 뒤 이용할 수 있습니다.</div><div class="divider"></div>
+        <div class="control"><div class="control-top"><label>눈 또렷하게</label><output id="eyeOut">0</output></div><input type="range" id="eyes" min="0" max="100" value="0" disabled></div>
+        <div class="control"><div class="control-top"><label>피부 톤 정돈</label><output id="skinOut">0</output></div><input type="range" id="skin" min="0" max="100" value="0" disabled></div>
+        <div class="control"><div class="control-top"><label>턱선 자연 보정</label><output id="jawOut">0</output></div><input type="range" id="jaw" min="0" max="100" value="0" disabled></div>
+        <button class="btn lime" id="applyFace" style="width:100%;margin:1px 0 14px" disabled>AI 보정 적용</button>
+        <div class="notice">AI 분석 결과는 화면 표시와 보정의 기준으로만 사용됩니다. 얼굴 형태를 과도하게 바꾸는 기능은 의도적으로 제한했습니다.</div>
+      </section>
+      <section class="panel" id="compare">
+        <h2>전 · 후 비교</h2><p class="desc">가운데 핸들을 좌우로 움직여 원본과 편집본을 같은 프레임에서 확인하세요.</p>
+        <div class="compare-switch"><span style="font-size:13px;font-weight:700">분할 비교 보기</span><button class="switch" id="compareToggle"><i></i></button></div>
+        <div class="control"><div class="control-top"><label>비교 위치</label><output id="compareOut">50%</output></div><input type="range" id="compareRange" min="0" max="100" value="50"></div><div class="divider"></div><button class="btn light" id="holdOriginal" style="width:100%">버튼을 누르는 동안 원본 보기</button>
+      </section>
+    </aside>
+  </main>
+  <footer><div class="status"><i class="dot"></i><span id="footerStatus">준비됨 — 사진은 이 기기 밖으로 나가지 않습니다.</span></div><div class="export-row"><span>내보내기</span><select id="format"><option value="image/jpeg">JPG</option><option value="image/png">PNG</option><option value="image/webp">WEBP</option></select><button class="btn lime" id="exportBtn">다운로드 ↓</button></div></footer>
+</div>
+<script>
+(() => {
+  const $ = id => document.getElementById(id); const state = {src:'', name:'', fileSize:0, w:0,h:0, brightness:0,contrast:0,saturation:0,warmth:0,sharpness:0,rotate:0,eyes:0,skin:0,jaw:0,preset:'original', compare:false, cropRatio:'free', crop:null, history:[],redo:[], faceReady:false};
+  const edited=$('edited'), frame=$('frame'), empty=$('empty'), compareLayer=$('compareLayer'), originalCompare=$('originalCompare');
+  const rangeIds=['brightness','contrast','saturation','warmth','sharpness','rotate','eyes','skin','jaw'];
+  const filters={original:{brightness:0,contrast:0,saturation:0,warmth:0,sharpness:0},warm:{brightness:7,contrast:7,saturation:12,warmth:28,sharpness:8},mono:{brightness:4,contrast:20,saturation:-100,warmth:0,sharpness:12},film:{brightness:-4,contrast:-10,saturation:-15,warmth:18,sharpness:0},pop:{brightness:4,contrast:18,saturation:30,warmth:-7,sharpness:20},fade:{brightness:13,contrast:-25,saturation:-22,warmth:12,sharpness:0}};
+  function hasImage(){return !!state.src} function notify(t){$('footerStatus').textContent=t}
+  function imageFilter(){ const b=100+state.brightness, c=100+state.contrast, s=100+state.saturation; const warm=state.warmth; return `brightness(${b}%) contrast(${c}%) saturate(${s}%) sepia(${Math.max(0,warm)*.35}%) hue-rotate(${Math.min(0,warm)*.18}deg)` }
+  function update(){ if(!hasImage())return; edited.style.filter=imageFilter(); edited.style.transform=`rotate(${state.rotate}deg)`; edited.style.imageRendering=state.sharpness>30?'auto':''; originalCompare.src=state.src; $('zoomText').textContent='FIT'; for(const id of rangeIds){const el=$(id), out=$(id+'Out');if(el)el.value=state[id];if(out)out.textContent=id==='rotate'?`${state[id]}°`:state[id]>0?`+${state[id]}`:state[id] } $('qualityOut').textContent=$('quality').value+'%'; $('compareOut').textContent=$('compareRange').value+'%'; updateSize(); }
+  function snapshot(){if(!hasImage())return; state.history.push(JSON.stringify({brightness:state.brightness,contrast:state.contrast,saturation:state.saturation,warmth:state.warmth,sharpness:state.sharpness,rotate:state.rotate,eyes:state.eyes,skin:state.skin,jaw:state.jaw,preset:state.preset})); if(state.history.length>25)state.history.shift();state.redo=[]}
+  function load(file){if(!file)return; if(file.size>30*1024*1024){alert('30MB 이하의 이미지를 선택해 주세요.');return} const reader=new FileReader();reader.onload=e=>{state.src=e.target.result;state.name=file.name.replace(/\.[^.]+$/,'');state.fileSize=file.size;const im=new Image();im.onload=()=>{state.w=im.naturalWidth;state.h=im.naturalHeight; empty.classList.add('hidden');frame.classList.remove('hidden');edited.src=state.src;originalCompare.src=state.src;$('fileName').textContent=file.name;$('fileMeta').textContent=`${state.w} × ${state.h} · ${pretty(file.size)}`;$('longSide').value=Math.min(6000,Math.max(600,Math.round(Math.max(state.w,state.h)/100)*100));state.history=[];snapshot();update();notify('편집 준비 완료 — 보정값을 조절해 보세요.');};im.src=state.src};reader.readAsDataURL(file)}
+  function pretty(bytes){return bytes<1024*1024?Math.round(bytes/1024)+' KB':(bytes/1024/1024).toFixed(1)+' MB'}
+  function updateSize(){if(!hasImage())return;const side=+$('longSide').value; $('sizeOut').textContent=`${side}px`;const scale=Math.min(1,side/Math.max(state.w,state.h));const px=Math.round(state.w*state.h*scale*scale),q=+$('quality').value/100;const estimate=px*(.18+.65*q);$('sizeNote').innerHTML=`예상 저장 크기 <b>${pretty(estimate)}</b><br>${Math.round(state.w*scale)} × ${Math.round(state.h*scale)}px · JPG 기준 추정치`;}
+  function panel(id){ document.querySelectorAll('.panel').forEach(x=>x.classList.toggle('active',x.id===id));document.querySelectorAll('#nav button').forEach(x=>x.classList.toggle('active',x.dataset.panel===id)); }
+  document.querySelectorAll('#nav button').forEach(b=>b.addEventListener('click',()=>panel(b.dataset.panel)));
+  $('uploader').addEventListener('change',e=>load(e.target.files[0]));$('canvasWrap').addEventListener('dragover',e=>e.preventDefault());$('canvasWrap').addEventListener('drop',e=>{e.preventDefault();load(e.dataTransfer.files[0])});
+  rangeIds.forEach(id=>$(id).addEventListener('input',e=>{if(!hasImage())return;state[id]=+e.target.value;state.preset='custom';document.querySelectorAll('.preset').forEach(p=>p.classList.remove('active'));update()}));rangeIds.forEach(id=>$(id).addEventListener('change',snapshot));
+  document.querySelectorAll('.preset').forEach(p=>p.addEventListener('click',()=>{if(!hasImage())return;const name=p.dataset.preset;Object.assign(state,filters[name]);state.preset=name;document.querySelectorAll('.preset').forEach(x=>x.classList.toggle('active',x===p));snapshot();update();notify(`‘${p.textContent.trim()}’ 룩을 적용했습니다.`)}));
+  $('resetBtn').addEventListener('click',()=>{if(!hasImage())return;Object.assign(state,{brightness:0,contrast:0,saturation:0,warmth:0,sharpness:0,rotate:0,eyes:0,skin:0,jaw:0,preset:'original'});snapshot();update();document.querySelector('[data-preset=original]').click();notify('보정값을 초기화했습니다.')});
+  $('undo').addEventListener('click',()=>{if(state.history.length<2)return;state.redo.push(state.history.pop());Object.assign(state,JSON.parse(state.history.at(-1)));update()});$('redo').addEventListener('click',()=>{if(!state.redo.length)return;const n=state.redo.pop();state.history.push(n);Object.assign(state,JSON.parse(n));update()});
+  $('rotateLeft').onclick=()=>{state.rotate=(state.rotate-90)%360;snapshot();update()};$('rotateRight').onclick=()=>{state.rotate=(state.rotate+90)%360;snapshot();update()};
+  $('ratios').addEventListener('click',e=>{if(!e.target.matches('button'))return;state.cropRatio=e.target.dataset.ratio;document.querySelectorAll('#ratios .chip').forEach(x=>x.classList.toggle('active',x===e.target));if($('cropBox').style.display==='block')createCrop()});
+  function createCrop(){if(!hasImage())return;const box=$('cropBox'),w=frame.clientWidth,h=frame.clientHeight;let cw=w*.78,ch=h*.78; if(state.cropRatio!=='free'){const r=+state.cropRatio;if(cw/ch>r)cw=ch*r;else ch=cw/r}box.style.cssText+=`;display:block;left:${(w-cw)/2}px;top:${(h-ch)/2}px;width:${cw}px;height:${ch}px`;state.crop={x:(w-cw)/2,y:(h-ch)/2,w:cw,h:ch};}
+  $('startCrop').onclick=()=>{if(!hasImage())return;createCrop();notify('자르기 영역을 움직이거나 오른쪽 아래 점을 드래그하세요.')};
+  let drag=null;$('cropBox').addEventListener('pointerdown',e=>{const rect=$('cropBox').getBoundingClientRect(),isResize=e.target.tagName==='I';drag={x:e.clientX,y:e.clientY,left:parseFloat($('cropBox').style.left),top:parseFloat($('cropBox').style.top),w:rect.width,h:rect.height,resize:isResize};e.target.setPointerCapture(e.pointerId)});window.addEventListener('pointermove',e=>{if(!drag)return;const box=$('cropBox'),fr=frame.getBoundingClientRect(),dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(drag.resize){let w=Math.max(60,Math.min(fr.width-drag.left,drag.w+dx)),h=Math.max(60,Math.min(fr.height-drag.top,drag.h+dy));if(state.cropRatio!=='free')h=w/(+state.cropRatio);box.style.width=w+'px';box.style.height=h+'px'}else{box.style.left=Math.max(0,Math.min(fr.width-drag.w,drag.left+dx))+'px';box.style.top=Math.max(0,Math.min(fr.height-drag.h,drag.top+dy))+'px'}});window.addEventListener('pointerup',()=>drag=null);
+  $('applyCrop').onclick=()=>{const box=$('cropBox');if(box.style.display!=='block'||!hasImage())return;const fr=frame.getBoundingClientRect(),br=box.getBoundingClientRect();const sx=state.w/fr.width,sy=state.h/fr.height;const c=document.createElement('canvas');c.width=Math.round(br.width*sx);c.height=Math.round(br.height*sy);c.getContext('2d').drawImage(edited, (br.left-fr.left)*sx,(br.top-fr.top)*sy,c.width,c.height,0,0,c.width,c.height);state.src=c.toDataURL('image/png');state.w=c.width;state.h=c.height;edited.src=state.src;originalCompare.src=state.src;box.style.display='none';snapshot();update();notify('자르기를 적용했습니다.')};
+  $('compareToggle').onclick=()=>toggleCompare();$('compareRange').oninput=e=>{compareLayer.style.width=e.target.value+'%';$('compareOut').textContent=e.target.value+'%'};function toggleCompare(force){if(!hasImage())return;state.compare=force??!state.compare;compareLayer.style.display=state.compare?'block':'none';$('compareToggle').classList.toggle('on',state.compare)}
+  $('holdOriginal').addEventListener('pointerdown',()=>{edited.style.filter='none';edited.style.transform='none'});['pointerup','pointerleave'].forEach(ev=>$('holdOriginal').addEventListener(ev,update));
+  $('longSide').oninput=updateSize;$('quality').oninput=updateSize;$('resizeApply').onclick=()=>{if(!hasImage())return;const max=+$('longSide').value,scale=Math.min(1,max/Math.max(state.w,state.h));if(scale===1){notify('현재 사진은 선택한 크기보다 작습니다.');return} const c=document.createElement('canvas');c.width=Math.round(state.w*scale);c.height=Math.round(state.h*scale);c.getContext('2d').drawImage(edited,0,0,c.width,c.height);state.src=c.toDataURL('image/jpeg',+$('quality').value/100);state.w=c.width;state.h=c.height;edited.src=state.src;originalCompare.src=state.src;snapshot();update();notify(`이미지를 ${state.w} × ${state.h}px로 줄였습니다.`)};
+  async function faceDetect(){
+    if(!hasImage())return;
+    $('detectFace').disabled=true;$('detectFace').textContent='AI 분석 중…';$('aiState').textContent='얼굴 랜드마크 모델을 준비하고 있어요…';
+    try {
+      const vision=await import('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/+esm');
+      const resolver=await vision.FilesetResolver.forVisionTasks('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm');
+      const model=await vision.FaceLandmarker.createFromOptions(resolver,{baseOptions:{modelAssetPath:'https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task',delegate:'GPU'},runningMode:'IMAGE',numFaces:1});
+      const result=model.detect(edited); if(!result.faceLandmarks?.length)throw new Error('no-face');
+      state.landmarks=result.faceLandmarks[0]; enableFace('얼굴을 인식했습니다. 눈·피부·턱선을 섬세하게 조절해 보세요.');
+    } catch(err) {
+      console.warn(err); $('aiState').textContent='분석 모델을 불러오지 못했습니다. 인터넷 연결을 확인한 뒤 다시 시도해 주세요.';
+    } finally {$('detectFace').disabled=false;$('detectFace').textContent='얼굴 다시 인식';}
+  }
+  function enableFace(msg){state.faceReady=true;['eyes','skin','jaw'].forEach(id=>$(id).disabled=false);$('applyFace').disabled=false;$('aiState').textContent=msg;}
+  $('detectFace').onclick=faceDetect;
+  $('applyFace').onclick=async()=>{
+    if(!state.faceReady||!state.landmarks)return;
+    const points=state.landmarks, im=new Image(); im.src=state.src; await im.decode();
+    const c=document.createElement('canvas');c.width=state.w;c.height=state.h;const x=c.getContext('2d');
+    // First preserve the existing tone adjustments, then replace only face regions.
+    x.filter=imageFilter();x.drawImage(im,0,0,state.w,state.h);x.filter='none';
+    const P=i=>({x:points[i].x*state.w,y:points[i].y*state.h});
+    const left=[P(33),P(133)],right=[P(362),P(263)], jawL=P(234),jawR=P(454),forehead=P(10),chin=P(152);
+    const faceW=Math.abs(jawR.x-jawL.x),faceH=Math.abs(chin.y-forehead.y),cx=(jawL.x+jawR.x)/2,cy=(forehead.y+chin.y)/2;
+    if(state.skin){x.save();x.beginPath();x.ellipse(cx,cy,faceW*.49,faceH*.49,0,0,Math.PI*2);x.clip();x.globalAlpha=state.skin/190;x.filter=`blur(${Math.max(.2,state.skin/22)}px) brightness(${100+state.skin/7}%)`;x.drawImage(im,0,0,state.w,state.h);x.restore();}
+    if(state.eyes){for(const pair of [left,right]){const ex=(pair[0].x+pair[1].x)/2,ey=(pair[0].y+pair[1].y)/2,ew=Math.abs(pair[1].x-pair[0].x)*1.25;x.save();x.beginPath();x.ellipse(ex,ey,Math.max(8,ew),Math.max(5,ew*.42),0,0,Math.PI*2);x.clip();x.globalAlpha=.3+state.eyes/125;x.filter=`brightness(${100+state.eyes/3}%) contrast(${100+state.eyes/2}%)`;x.drawImage(im,0,0,state.w,state.h);x.restore();}}
+    if(state.jaw){const top=cy+faceH*.08,h=faceH*.45,shrink=Math.min(.1,state.jaw/900);x.save();x.beginPath();x.ellipse(cx,top+h*.5,faceW*.47,h*.58,0,0,Math.PI*2);x.clip();x.globalAlpha=.46;x.drawImage(im,cx-faceW*.48,top,faceW*.96,h,cx-faceW*.48*(1-shrink),top,faceW*.96*(1-shrink*2),h);x.restore();}
+    state.src=c.toDataURL('image/png'); edited.src=state.src;originalCompare.src=state.src;Object.assign(state,{brightness:0,contrast:0,saturation:0,warmth:0,sharpness:0,eyes:0,skin:0,jaw:0});snapshot();update();notify('AI 얼굴 보정을 자연스럽게 적용했습니다.');$('aiState').textContent='적용 완료 — 더 조절하려면 얼굴을 다시 인식해 주세요.';
+  };
+  function renderCanvas(){const c=document.createElement('canvas'),im=new Image();return new Promise(resolve=>{im.onload=()=>{let w=state.w,h=state.h,max=+$('longSide').value,sc=Math.min(1,max/Math.max(w,h));w=Math.round(w*sc);h=Math.round(h*sc);const rot=((state.rotate%360)+360)%360; if(rot===90||rot===270){c.width=h;c.height=w}else{c.width=w;c.height=h}const x=c.getContext('2d');x.filter=imageFilter();x.translate(c.width/2,c.height/2);x.rotate(state.rotate*Math.PI/180);x.drawImage(im,-w/2,-h/2,w,h);resolve(c)};im.src=state.src})}
+  async function exportImage(){if(!hasImage())return;const c=await renderCanvas(),type=$('format').value,q=+$('quality').value/100;const a=document.createElement('a');a.href=c.toDataURL(type,q);a.download=`${state.name||'luma-edit'}-edited.${type.split('/')[1].replace('jpeg','jpg')}`;a.click();notify('편집한 사진을 다운로드했습니다.')};$('exportBtn').onclick=exportImage;$('exportTop').onclick=exportImage;
+  window.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='s'){e.preventDefault();exportImage()}if(e.code==='Space'&&hasImage()){e.preventDefault();toggleCompare(true)}});window.addEventListener('keyup',e=>{if(e.code==='Space')toggleCompare(false)});
+})();
+</script>
+</body></html>
