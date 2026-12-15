@@ -16,6 +16,7 @@
     .title-wrap {display:flex;align-items:center;gap:12px;margin-left:56px;flex:1}.file-name {font-size:14px;font-weight:700}.file-meta{font:12px 'DM Mono';color:var(--muted)}
     .privacy { display:flex;gap:8px;align-items:center;color:#426400;font-size:12px;font-weight:700;padding:8px 12px;background:#efffc8;border-radius:100px; }.dot{width:7px;height:7px;background:#77af00;border-radius:50%;}
     .header-actions {display:flex;gap:10px;margin-left:18px}.btn { border:0; border-radius:10px; padding:11px 15px; font-weight:700; font-size:13px; }.btn.dark{background:var(--ink);color:#fff}.btn.light{background:#f0f0ed;color:var(--ink)}.btn.lime{background:var(--lime)}
+    .feedback-modal{position:fixed;z-index:20;inset:0;background:rgba(14,15,19,.48);backdrop-filter:blur(6px);display:grid;place-items:center;padding:20px}.feedback-modal.hidden{display:none}.feedback-card{width:min(520px,100%);max-height:min(720px,calc(100vh - 40px));background:#fff;border-radius:22px;box-shadow:0 24px 70px rgba(0,0,0,.25);overflow:hidden;display:flex;flex-direction:column}.feedback-head{display:flex;align-items:flex-start;justify-content:space-between;padding:22px 24px 17px;border-bottom:1px solid var(--line)}.feedback-head h2{margin:0;font-size:20px;letter-spacing:-.7px}.feedback-head p{margin:6px 0 0;font-size:12px;line-height:1.55;color:var(--muted)}.feedback-close{width:34px;height:34px;border:0;border-radius:10px;background:#f1f1ee;font-size:19px}.feedback-form{padding:17px 24px;border-bottom:1px solid var(--line);display:grid;gap:9px}.feedback-form input,.feedback-form textarea{border:1px solid #deded9;background:#fbfbfa;border-radius:10px;padding:10px 11px;font:13px 'Noto Sans KR',sans-serif;color:var(--ink);resize:vertical}.feedback-form textarea{min-height:74px}.feedback-form small{font-size:11px;color:#85878e}.feedback-form .send-row{display:flex;align-items:center;justify-content:space-between;gap:10px}.feedback-status{font-size:11px;color:#777;min-height:16px}.feedback-list{padding:15px 24px 23px;overflow:auto;background:#fafaf8;min-height:150px}.feedback-list-title{font:11px 'DM Mono';letter-spacing:.06em;color:#898b92;margin:0 0 10px}.feedback-item{background:#fff;border:1px solid #eee;border-radius:12px;padding:12px 13px;margin-top:8px}.feedback-item-top{display:flex;justify-content:space-between;gap:10px;margin-bottom:5px}.feedback-item-name{font-size:12px;font-weight:800}.feedback-item-time{font-size:10px;color:#8b8d94;white-space:nowrap}.feedback-item-message{font-size:13px;line-height:1.55;color:#34363c;white-space:pre-wrap;word-break:break-word}.feedback-empty{font-size:12px;color:#898b92;padding:14px 0;text-align:center}
     main{display:grid;grid-template-columns:260px minmax(480px,1fr) 310px;min-height:0;}
     .leftbar,.rightbar{background:#fff;overflow-y:auto}.leftbar{border-right:1px solid var(--line);padding:22px 16px}.rightbar{border-left:1px solid var(--line);padding:24px 20px}
     .upload {width:100%;padding:15px;text-align:left;background:#111217;color:#fff;border:0;border-radius:14px;font-weight:700;display:flex;gap:11px;align-items:center}.upload span{display:grid;place-items:center;background:var(--lime);color:#111217;width:24px;height:24px;border-radius:8px;font-size:18px}.upload input{display:none}
@@ -33,7 +34,7 @@
     <div class="brand"><b>◐</b> LUMA</div>
     <div class="title-wrap"><span class="file-name" id="fileName">새 편집</span><span class="file-meta" id="fileMeta">이미지를 불러와 시작하세요</span></div>
     <div class="privacy"><i class="dot"></i> 기기 안에서 안전하게 편집 중</div>
-    <div class="header-actions"><button class="btn light" id="resetBtn">초기화</button><button class="btn dark" id="exportTop">내보내기 ↓</button></div>
+    <div class="header-actions"><button class="btn light" id="feedbackBtn">피드백 <span id="feedbackCount"></span></button><button class="btn light" id="resetBtn">초기화</button><button class="btn dark" id="exportTop">내보내기 ↓</button></div>
   </header>
   <main>
     <aside class="leftbar">
@@ -84,14 +85,14 @@
         <div class="notice" id="sizeNote">이미지를 불러오면 예상 저장 용량을 알려 드립니다.</div><div class="divider"></div><button class="btn lime" id="resizeApply" style="width:100%">현재 크기로 재샘플링</button>
       </section>
       <section class="panel" id="face">
-        <h2>AI 얼굴 개선</h2><p class="desc">얼굴 부위만 인식해 과도하지 않게 밝기·선명도·윤곽을 보정합니다.</p>
+        <h2>AI 얼굴 개선</h2><p class="desc">얼굴 부위만 인식해 눈·피부·턱 주변의 밝기와 질감을 아주 약하게 정돈합니다.</p>
         <div class="ai-card"><b>✦ 얼굴 랜드마크 보정</b><p>사진은 전송하지 않고, 브라우저에서 얼굴 위치를 찾아 처리합니다.</p></div>
         <button class="btn dark" id="detectFace" style="width:100%">얼굴 인식 시작</button><div class="ai-state" id="aiState">사진을 불러온 뒤 이용할 수 있습니다.</div><div class="divider"></div>
-        <div class="control"><div class="control-top"><label>눈 또렷하게</label><output id="eyeOut">0</output></div><input type="range" id="eyes" min="0" max="100" value="0" disabled></div>
-        <div class="control"><div class="control-top"><label>피부 톤 정돈</label><output id="skinOut">0</output></div><input type="range" id="skin" min="0" max="100" value="0" disabled></div>
-        <div class="control"><div class="control-top"><label>턱선 자연 보정</label><output id="jawOut">0</output></div><input type="range" id="jaw" min="0" max="100" value="0" disabled></div>
+        <div class="control"><div class="control-top"><label>눈 또렷하게 <small style="color:#8a8c93">권장 5–15</small></label><output id="eyeOut">0</output></div><input type="range" id="eyes" min="0" max="35" value="0" disabled></div>
+        <div class="control"><div class="control-top"><label>피부 톤 정돈 <small style="color:#8a8c93">권장 5–15</small></label><output id="skinOut">0</output></div><input type="range" id="skin" min="0" max="35" value="0" disabled></div>
+        <div class="control"><div class="control-top"><label>턱 주변 명암 정돈 <small style="color:#8a8c93">형태 변경 없음</small></label><output id="jawOut">0</output></div><input type="range" id="jaw" min="0" max="25" value="0" disabled></div>
         <button class="btn lime" id="applyFace" style="width:100%;margin:1px 0 14px" disabled>AI 보정 적용</button>
-        <div class="notice">AI 분석 결과는 화면 표시와 보정의 기준으로만 사용됩니다. 얼굴 형태를 과도하게 바꾸는 기능은 의도적으로 제한했습니다.</div>
+        <div class="notice">얼굴형을 억지로 줄이거나 눈 크기를 키우지 않습니다. 원본 인상을 유지하며 명암과 질감만 아주 약하게 정돈합니다.</div>
       </section>
       <section class="panel" id="compare">
         <h2>전 · 후 비교</h2><p class="desc">가운데 핸들을 좌우로 움직여 원본과 편집본을 같은 프레임에서 확인하세요.</p>
@@ -101,6 +102,17 @@
     </aside>
   </main>
   <footer><div class="status"><i class="dot"></i><span id="footerStatus">준비됨 — 사진은 이 기기 밖으로 나가지 않습니다.</span></div><div class="export-row"><span>내보내기</span><select id="format"><option value="image/jpeg">JPG</option><option value="image/png">PNG</option><option value="image/webp">WEBP</option></select><button class="btn lime" id="exportBtn">다운로드 ↓</button></div></footer>
+</div>
+<div class="feedback-modal hidden" id="feedbackModal" role="dialog" aria-modal="true" aria-labelledby="feedbackTitle">
+  <div class="feedback-card">
+    <div class="feedback-head"><div><h2 id="feedbackTitle">LUMA 피드백</h2><p>사용 중 불편한 점이나 바라는 기능을 남겨 주세요.<br>다른 사용자가 남긴 최근 의견도 함께 볼 수 있습니다.</p></div><button class="feedback-close" id="feedbackClose" aria-label="닫기">×</button></div>
+    <form class="feedback-form" id="feedbackForm">
+      <input id="feedbackName" maxlength="20" placeholder="이름 또는 별명 (선택)">
+      <textarea id="feedbackMessage" maxlength="500" required placeholder="예: 자르기 영역을 조금 더 쉽게 움직일 수 있으면 좋겠어요."></textarea>
+      <div class="send-row"><div><small id="feedbackLength">0 / 500</small><div class="feedback-status" id="feedbackStatus"></div></div><button class="btn dark" type="submit" id="feedbackSubmit">의견 남기기</button></div>
+    </form>
+    <div class="feedback-list"><p class="feedback-list-title">RECENT FEEDBACK</p><div id="feedbackList"><div class="feedback-empty">의견을 불러오는 중입니다…</div></div></div>
+  </div>
 </div>
 <script>
 (() => {
@@ -155,14 +167,100 @@
     const P=i=>({x:points[i].x*state.w,y:points[i].y*state.h});
     const left=[P(33),P(133)],right=[P(362),P(263)], jawL=P(234),jawR=P(454),forehead=P(10),chin=P(152);
     const faceW=Math.abs(jawR.x-jawL.x),faceH=Math.abs(chin.y-forehead.y),cx=(jawL.x+jawR.x)/2,cy=(forehead.y+chin.y)/2;
-    if(state.skin){x.save();x.beginPath();x.ellipse(cx,cy,faceW*.49,faceH*.49,0,0,Math.PI*2);x.clip();x.globalAlpha=state.skin/190;x.filter=`blur(${Math.max(.2,state.skin/22)}px) brightness(${100+state.skin/7}%)`;x.drawImage(im,0,0,state.w,state.h);x.restore();}
-    if(state.eyes){for(const pair of [left,right]){const ex=(pair[0].x+pair[1].x)/2,ey=(pair[0].y+pair[1].y)/2,ew=Math.abs(pair[1].x-pair[0].x)*1.25;x.save();x.beginPath();x.ellipse(ex,ey,Math.max(8,ew),Math.max(5,ew*.42),0,0,Math.PI*2);x.clip();x.globalAlpha=.3+state.eyes/125;x.filter=`brightness(${100+state.eyes/3}%) contrast(${100+state.eyes/2}%)`;x.drawImage(im,0,0,state.w,state.h);x.restore();}}
-    if(state.jaw){const top=cy+faceH*.08,h=faceH*.45,shrink=Math.min(.1,state.jaw/900);x.save();x.beginPath();x.ellipse(cx,top+h*.5,faceW*.47,h*.58,0,0,Math.PI*2);x.clip();x.globalAlpha=.46;x.drawImage(im,cx-faceW*.48,top,faceW*.96,h,cx-faceW*.48*(1-shrink),top,faceW*.96*(1-shrink*2),h);x.restore();}
+    // Conservative retouching: only tonal texture changes. It never moves pixels or changes facial proportions.
+    if(state.skin){x.save();x.beginPath();x.ellipse(cx,cy,faceW*.46,faceH*.45,0,0,Math.PI*2);x.clip();x.globalAlpha=state.skin/520;x.filter=`blur(${Math.max(.1,state.skin/65)}px) brightness(${100+state.skin/18}%)`;x.drawImage(im,0,0,state.w,state.h);x.restore();}
+    if(state.eyes){
+      const eyes=[{a:P(33),b:P(133),top:P(159),bottom:P(145)},{a:P(362),b:P(263),top:P(386),bottom:P(374)}];
+      for(const eye of eyes){const ex=(eye.a.x+eye.b.x)/2,ey=(eye.top.y+eye.bottom.y)/2,ew=Math.abs(eye.b.x-eye.a.x)*.46,eh=Math.max(3,Math.abs(eye.bottom.y-eye.top.y)*.5);x.save();x.beginPath();x.ellipse(ex,ey,Math.max(4,ew),eh,0,0,Math.PI*2);x.clip();x.globalAlpha=.055+state.eyes/520;x.filter=`brightness(${100+state.eyes/7}%) contrast(${100+state.eyes/9}%)`;x.drawImage(im,0,0,state.w,state.h);x.restore();}
+    }
+    if(state.jaw){const top=cy+faceH*.16,h=faceH*.34;x.save();x.beginPath();x.ellipse(cx,top+h*.55,faceW*.42,h*.46,0,0,Math.PI*2);x.clip();x.globalAlpha=state.jaw/700;x.filter=`brightness(${100-state.jaw/10}%) contrast(${100+state.jaw/9}%)`;x.drawImage(im,0,0,state.w,state.h);x.restore();}
     state.src=c.toDataURL('image/png'); edited.src=state.src;originalCompare.src=state.src;Object.assign(state,{brightness:0,contrast:0,saturation:0,warmth:0,sharpness:0,eyes:0,skin:0,jaw:0});snapshot();update();notify('AI 얼굴 보정을 자연스럽게 적용했습니다.');$('aiState').textContent='적용 완료 — 더 조절하려면 얼굴을 다시 인식해 주세요.';
   };
   function renderCanvas(){const c=document.createElement('canvas'),im=new Image();return new Promise(resolve=>{im.onload=()=>{let w=state.w,h=state.h,max=+$('longSide').value,sc=Math.min(1,max/Math.max(w,h));w=Math.round(w*sc);h=Math.round(h*sc);const rot=((state.rotate%360)+360)%360; if(rot===90||rot===270){c.width=h;c.height=w}else{c.width=w;c.height=h}const x=c.getContext('2d');x.filter=imageFilter();x.translate(c.width/2,c.height/2);x.rotate(state.rotate*Math.PI/180);x.drawImage(im,-w/2,-h/2,w,h);resolve(c)};im.src=state.src})}
   async function exportImage(){if(!hasImage())return;const c=await renderCanvas(),type=$('format').value,q=+$('quality').value/100;const a=document.createElement('a');a.href=c.toDataURL(type,q);a.download=`${state.name||'luma-edit'}-edited.${type.split('/')[1].replace('jpeg','jpg')}`;a.click();notify('편집한 사진을 다운로드했습니다.')};$('exportBtn').onclick=exportImage;$('exportTop').onclick=exportImage;
   window.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='s'){e.preventDefault();exportImage()}if(e.code==='Space'&&hasImage()){e.preventDefault();toggleCompare(true)}});window.addEventListener('keyup',e=>{if(e.code==='Space')toggleCompare(false)});
 })();
+</script>
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
+  import { getDatabase, ref, push, set, query, orderByChild, limitToLast, onValue, serverTimestamp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-database.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyDKSQiqPfA_SjA7jAbaVZrGgtJXFpEB6oI",
+    authDomain: "project-8243856159761887451.firebaseapp.com",
+    databaseURL: "https://project-8243856159761887451-default-rtdb.asia-southeast1.firebasedatabase.app",
+    projectId: "project-8243856159761887451",
+    storageBucket: "project-8243856159761887451.firebasestorage.app",
+    messagingSenderId: "679229720377",
+    appId: "1:679229720377:web:9d85bb8654c7bf697b4ae8"
+  };
+
+  const modal = document.getElementById('feedbackModal');
+  const openButton = document.getElementById('feedbackBtn');
+  const closeButton = document.getElementById('feedbackClose');
+  const form = document.getElementById('feedbackForm');
+  const nameInput = document.getElementById('feedbackName');
+  const messageInput = document.getElementById('feedbackMessage');
+  const status = document.getElementById('feedbackStatus');
+  const list = document.getElementById('feedbackList');
+  const count = document.getElementById('feedbackCount');
+  const submitButton = document.getElementById('feedbackSubmit');
+  const length = document.getElementById('feedbackLength');
+  const feedbackRefName = 'photoStudioFeedback';
+  let database;
+
+  function openFeedback(){ modal.classList.remove('hidden'); messageInput.focus(); }
+  function closeFeedback(){ modal.classList.add('hidden'); }
+  openButton.addEventListener('click', openFeedback);
+  closeButton.addEventListener('click', closeFeedback);
+  modal.addEventListener('click', event => { if(event.target === modal) closeFeedback(); });
+  window.addEventListener('keydown', event => { if(event.key === 'Escape') closeFeedback(); });
+  messageInput.addEventListener('input', () => { length.textContent = `${messageInput.value.length} / 500`; });
+
+  function displayDate(value){
+    if(typeof value !== 'number') return '방금 전';
+    return new Intl.DateTimeFormat('ko-KR', {month:'numeric', day:'numeric', hour:'2-digit', minute:'2-digit'}).format(new Date(value));
+  }
+  function renderFeedback(items){
+    list.replaceChildren();
+    count.textContent = items.length ? `(${items.length})` : '';
+    if(!items.length){ const empty=document.createElement('div'); empty.className='feedback-empty'; empty.textContent='아직 등록된 의견이 없습니다. 첫 의견을 남겨 주세요.'; list.append(empty); return; }
+    items.slice(-30).reverse().forEach(item => {
+      const card=document.createElement('article'); card.className='feedback-item';
+      const top=document.createElement('div'); top.className='feedback-item-top';
+      const who=document.createElement('span'); who.className='feedback-item-name'; who.textContent=item.nickname || '익명';
+      const when=document.createElement('span'); when.className='feedback-item-time'; when.textContent=displayDate(item.createdAt);
+      const body=document.createElement('div'); body.className='feedback-item-message'; body.textContent=item.message;
+      top.append(who,when); card.append(top,body); list.append(card);
+    });
+  }
+
+  try {
+    const app = initializeApp(firebaseConfig);
+    database = getDatabase(app);
+    const recent = query(ref(database, feedbackRefName), orderByChild('createdAt'), limitToLast(50));
+    onValue(recent, snapshot => {
+      const items=[]; snapshot.forEach(child => items.push(child.val())); renderFeedback(items);
+    }, error => {
+      list.innerHTML=''; const empty=document.createElement('div'); empty.className='feedback-empty'; empty.textContent='게시판을 읽을 수 없습니다. Firebase 규칙을 확인해 주세요.'; list.append(empty); console.warn('Feedback read error:', error);
+    });
+  } catch(error) {
+    status.textContent='Firebase 연결을 시작하지 못했습니다.'; console.warn('Firebase setup error:', error);
+  }
+
+  form.addEventListener('submit', async event => {
+    event.preventDefault();
+    const message=messageInput.value.trim(); const nickname=nameInput.value.trim();
+    if(!message){ status.textContent='의견 내용을 입력해 주세요.'; return; }
+    if(!database){ status.textContent='Firebase 연결이 준비되지 않았습니다.'; return; }
+    submitButton.disabled=true; submitButton.textContent='등록 중…'; status.textContent='';
+    try {
+      const itemRef=push(ref(database, feedbackRefName));
+      await set(itemRef, { nickname, message, createdAt: serverTimestamp() });
+      form.reset(); length.textContent='0 / 500'; status.textContent='의견을 등록했습니다. 감사합니다!';
+    } catch(error) {
+      status.textContent='등록하지 못했습니다. Firebase 규칙을 확인해 주세요.'; console.warn('Feedback write error:', error);
+    } finally { submitButton.disabled=false; submitButton.textContent='의견 남기기'; }
+  });
 </script>
 </body></html>
